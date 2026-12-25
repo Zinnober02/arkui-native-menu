@@ -1,0 +1,18 @@
+# 构建产物
+/.zig-cache/
+/zig-cache/
+/zig-out/
+/rust/target/
+/tests/.test_abi
+/tests/.test_abi_c
+*.o
+*.so
+.DS_Store
+# 示例应用
+/examples/ohos-napi/oh_modules/
+/examples/ohos-napi/entry/oh_modules/
+/examples/ohos-napi/.hvigor/
+/examples/ohos-napi/entry/build/
+/examples/ohos-napi/entry/.cxx/
+/examples/ohos-napi/.bitfun/
+/examples/ohos-napi/local.properties

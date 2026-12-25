@@ -1,0 +1,14 @@
+[package]
+name = "native_menu"
+version = "0.1.0"
+edition = "2021"
+description = "Safe Rust wrapper over the native menu C ABI"
+license = "MIT OR Apache-2.0"
+
+[lib]
+name = "native_menu"
+path = "src/lib.rs"
+crate-type = ["rlib", "staticlib"]
+
+[build-dependencies]
+bindgen = "0.71"
