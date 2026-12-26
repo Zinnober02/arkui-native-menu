@@ -23,8 +23,8 @@
 //   NativeMenuShowOptions 的 available_* 传 0 表示不做位置夹取。
 //
 // 单位
-//   NativeMenuShowOptions 的 anchor_* 与 available_* 单位是 vp，库把它直接交给 dialog 的
-//   offset 与宽度，不做换算；调用方负责把窗口像素换算成 vp。
+//   NativeMenuShowOptions 的 anchor_* 与 available_* 单位是 vp，库不做像素换算；
+//   默认坐标相对调用窗口，show_in_subwindow=1 时相对屏幕；调用方负责把像素换算成 vp。
 //   NativeMenu_GetLayoutSize 输出的是 px。
 //
 // 显示上下文
@@ -155,6 +155,8 @@ typedef struct {
     uint8_t auto_cancel;
 } NativeMenuDesc;
 
+// anchor_* 与 available_* 单位是 vp。show_in_subwindow=0 时用调用窗口坐标；
+// show_in_subwindow=1 时 dialog 是独立子窗，anchor_* 用屏幕坐标，available_* 传整块屏幕的可用区。
 typedef struct {
     uint32_t struct_size;
     float anchor_x;

@@ -18,6 +18,7 @@ class MenuDemo {
   static native_menu::Layout DialogLayout();
   void SetDensity(float width_vp, float height_vp, double vp_per_px);
   int32_t ShowAtPixels(float anchor_x_px, float anchor_y_px);
+  int32_t ShowAtVp(float anchor_x_vp, float anchor_y_vp);
 
  private:
   native_menu::Anchor AnchorAt(float anchor_x_px, float anchor_y_px) const;

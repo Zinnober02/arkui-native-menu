@@ -84,4 +84,6 @@ void DemoApp::SetTimingListener(void (*listener)(int32_t, void*), void* context)
   timing_context_ = context;
 }
 
+int32_t DemoApp::ShowMenuAtVp(float x_vp, float y_vp) { return menu_.ShowAtVp(x_vp, y_vp); }
+
 }  // namespace demo

@@ -24,7 +24,7 @@ ArkUI 沉浸式系统材质（ImmersiveMaterial）驱动的原生菜单组件，
 | `src/native_menu_wrapper.zig` | Zig 侧安全封装：C 类型与常量、init/deinit、错误映射 |
 | `rust/` | Rust crate：bindgen 从同一头文件生成绑定，Drop 里销毁 |
 | `tests/` | C/C++ ABI 测试与统一测试入口 `run_all.sh` |
-| `examples/ohos-napi/` | 完整鸿蒙示例工程：NAPI 模块、native 页面、自测、压力测试、时序测试 |
+| `examples/ohos-napi/` | 完整鸿蒙示例工程：NAPI 模块、native 页面、XComponent 页面、自测、压力测试、时序测试 |
 
 ## 构建
 
@@ -44,6 +44,8 @@ zig build -Dohos-ndk=/path/to/openharmony/native
 ```bash
 cd rust && cargo build --target aarch64-unknown-linux-ohos --release
 ```
+
+Rust 侧的依赖入口就是 `rust/Cargo.toml` 这个 crate，没有额外的模块导出；构建前仍需先用上面的命令产出 `zig-out/lib/libnative_menu.so`。
 
 ### 示例应用
 
@@ -98,6 +100,16 @@ hdc shell hilog | grep NativeMenuDemo
 等待动画的步骤用 `step=wait settled=1` 表示阶段已经推进到位，页面按 16ms 轮询，超时上限 32 次。
 自测与压力测试的输出带 `[PASS]` / `[FAIL]` 前缀，每步末尾有 `汇总 pass=… fail=…`，`selfTestSummary()` 可在跑完后单独读取累计结果。
 
+### XComponent 窗口验证
+
+`examples/ohos-napi` 的 `Index` 页面右上角有 `XComponent 菜单测试` 按钮，进入 `XComponentPage`。该页面用 `XComponent({ type: XComponentType.SURFACE, libraryname: 'entry' })` 创建 surface，native 侧的 `xcomponent_test.cpp` 用 EGL 绘制，菜单由 `showXComponentMenu` 弹出。
+
+已在示例的 XComponent 页面上实测：
+
+- `xcomponent surface 1500x930 drawn by EGL` 表明 surface 已由 EGL 绘制；
+- `menu show status=0 anchor vp=400.0,260.0`，`uitest dumpLayout` 能在页面节点树中看到完整的菜单项；
+- 点击 `Copy Image` 后日志为 `item click index=0`、`menu will dismiss reason=2`、`menu did disappear`。
+
 ## 用法
 
 ### C++
@@ -151,6 +163,25 @@ var menu = try wrapper.Menu.init(
 defer menu.deinit();  // 幂等
 try menu.show(.{ .x = 820, .y = 170, .available_width = 1360, .available_height = 860 });
 ```
+
+其他 Zig 项目把本仓库作为依赖时，`build.zig.zon` 声明依赖后可以同时取得源码模块与共享库产物：
+
+```zig
+// build.zig.zon
+.dependencies = .{ .native_menu = .{ .path = "../arkui-native-menu" } },
+
+// build.zig
+const native_menu = b.dependency("native_menu", .{
+    .target = target,
+    .optimize = optimize,
+    .@"ohos-ndk" = ndk,
+});
+module.addImport("native_menu_wrapper", native_menu.module("native_menu_wrapper"));
+module.addImport("native_menu_c", native_menu.module("native_menu_c"));
+module.linkLibrary(native_menu.artifact("native_menu"));
+```
+
+`native_menu_wrapper` 是 Zig 封装模块，`native_menu_c` 是对外头文件的 translate-c 模块，`native_menu` 是 `libnative_menu.so` 的产物名。
 
 ### Rust
 
@@ -262,7 +293,7 @@ OH_ArkUI_PointerEvent_GetWindowX(input);     // 窗口坐标，单位 vp，直�
 OH_ArkUI_PointerEvent_GetWindowY(input);
 ```
 
-菜单锚点用窗口坐标即可，越界时会自动翻到上方或回收到可用区域内。
+默认（`show_in_subwindow=0`）菜单锚点用窗口坐标即可，越界时会自动翻到上方或回收到可用区域内。贴图窗这类小窗口可以把 `show_in_subwindow` 设为 1：此时菜单是独立子窗，`anchor_*` 用屏幕 vp，`available_*` 传整块屏幕的可用区。
 
 ## 实测结论
 

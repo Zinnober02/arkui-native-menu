@@ -70,6 +70,11 @@ native_menu::CreateResult MenuDemo::CreateInteractive() {
 }
 
 int32_t MenuDemo::ShowAtPixels(float anchor_x_px, float anchor_y_px) {
+  const native_menu::Anchor anchor = AnchorAt(anchor_x_px, anchor_y_px);
+  return ShowAtVp(anchor.x, anchor.y);
+}
+
+int32_t MenuDemo::ShowAtVp(float anchor_x_vp, float anchor_y_vp) {
   if (!interactive_.has_value()) {
     auto created = CreateInteractive();
     if (!created) {
@@ -79,7 +84,12 @@ int32_t MenuDemo::ShowAtPixels(float anchor_x_px, float anchor_y_px) {
     }
     interactive_ = std::move(created.menu);
   }
-  const native_menu::Anchor anchor = AnchorAt(anchor_x_px, anchor_y_px);
+  native_menu::Anchor anchor;
+  anchor.x = anchor_x_vp;
+  anchor.y = anchor_y_vp;
+  anchor.available_width = width_vp_;
+  anchor.available_height = height_vp_;
+  anchor.placement = NATIVE_MENU_PLACEMENT_BELOW;
   const native_menu::Status status = interactive_->Show(anchor);
   OH_LOG_Print(LOG_APP, LOG_INFO, kDomain, kTag, "menu show status=%{public}d anchor vp=%{public}.1f,%{public}.1f",
                static_cast<int32_t>(status.status), anchor.x, anchor.y);

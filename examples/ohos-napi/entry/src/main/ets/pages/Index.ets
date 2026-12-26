@@ -1,4 +1,4 @@
-import { NodeContent } from '@kit.ArkUI';
+import { NodeContent, router } from '@kit.ArkUI';
 import {
   probe, registerTimingListener, runSelfDrawnDemo, runSelfTest, runStressTest, runTimingStep, selfTestSummary,
   setPageSize, setVpPerPx
@@ -108,6 +108,13 @@ struct Index {
   build() {
     Stack({ alignContent: Alignment.TopStart }) {
       ContentSlot(this.content)
+      Button('XComponent 菜单测试')
+        .fontSize(12)
+        .height(30)
+        .position({ right: 12, top: 12 })
+        .onClick(() => {
+          router.pushUrl({ url: 'pages/XComponentPage' });
+        })
     }
     .width('100%')
     .height('100%')

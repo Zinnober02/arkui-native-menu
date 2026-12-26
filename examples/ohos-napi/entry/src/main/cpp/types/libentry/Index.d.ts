@@ -7,3 +7,4 @@ export const selfTestSummary: () => string;
 export const runStressTest: (mode: number) => string;
 export const registerTimingListener: (callback: (mode: number) => void) => number;
 export const runTimingStep: (mode: number, action: number, delayMs: number) => string;
+export const showXComponentMenu: (x: number, y: number) => number;

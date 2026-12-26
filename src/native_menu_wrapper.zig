@@ -74,6 +74,7 @@ pub const Anchor = struct {
     available_width: f32 = 0,
     available_height: f32 = 0,
     placement: c_int = c.NATIVE_MENU_PLACEMENT_AUTO,
+    // true 时 dialog 为独立子窗，x/y 与 available_* 用屏幕 vp；false 用窗口 vp。
     subwindow: bool = false,
 };
 

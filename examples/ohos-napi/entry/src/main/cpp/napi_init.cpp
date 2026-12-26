@@ -6,6 +6,7 @@
 #include "demo_app.h"
 #include "demo_common.h"
 #include "napi_helpers.h"
+#include "xcomponent_test.h"
 
 namespace {
 
@@ -119,6 +120,17 @@ napi_value RunTimingStep(napi_env env, napi_callback_info info) {
   return demo::napi::String(env, g_app.RunTiming(mode, action, delay_ms));
 }
 
+napi_value ShowXComponentMenu(napi_env env, napi_callback_info info) {
+  napi_value values[2];
+  double x = 0.0;
+  double y = 0.0;
+  if (!demo::napi::Args(env, info, 2, values) || !demo::napi::ReadDouble(env, values[0], x) ||
+      !demo::napi::ReadDouble(env, values[1], y)) {
+    return demo::napi::Int(env, NATIVE_MENU_ERR_INVALID_ARGUMENT);
+  }
+  return demo::napi::Int(env, g_app.ShowMenuAtVp(static_cast<float>(x), static_cast<float>(y)));
+}
+
 napi_value Init(napi_env env, napi_value exports) {
   g_env = env;
   napi_property_descriptor desc[] = {
@@ -132,12 +144,14 @@ napi_value Init(napi_env env, napi_value exports) {
       {"registerTimingListener", nullptr, RegisterTimingListener, nullptr, nullptr, nullptr, napi_default,
        nullptr},
       {"runTimingStep", nullptr, RunTimingStep, nullptr, nullptr, nullptr, napi_default, nullptr},
+      {"showXComponentMenu", nullptr, ShowXComponentMenu, nullptr, nullptr, nullptr, napi_default, nullptr},
   };
   const napi_status status = napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc);
   if (status != napi_ok) {
     OH_LOG_Print(LOG_APP, LOG_ERROR, demo::kDomain, demo::kTag, "define_properties failed status=%{public}d",
                  static_cast<int32_t>(status));
   }
+  demo::BindXComponent(env, exports);
   return exports;
 }
 

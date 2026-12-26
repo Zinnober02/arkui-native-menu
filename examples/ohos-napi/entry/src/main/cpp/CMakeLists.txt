@@ -47,10 +47,11 @@ add_library(entry SHARED
     selftest.cpp
     timing_test.cpp
     arkui_nodes.cpp
-    napi_helpers.cpp)
+    napi_helpers.cpp
+    xcomponent_test.cpp)
 target_compile_features(entry PUBLIC cxx_std_17)
 add_dependencies(entry zig_native_menu)
-target_link_libraries(entry PUBLIC libace_napi.z.so libhilog_ndk.z.so libace_ndk.z.so ${ZIG_NATIVE_MENU_LIB})
+target_link_libraries(entry PUBLIC libace_napi.z.so libhilog_ndk.z.so libace_ndk.z.so libnative_window.so libEGL.so libGLESv3.so ${ZIG_NATIVE_MENU_LIB})
 
 # hvigor 从 CMake 产物目录收集要打包进 HAP 的 *.so，组件库要放到 libentry.so 旁边。
 add_custom_command(

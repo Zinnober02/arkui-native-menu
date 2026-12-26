@@ -64,7 +64,8 @@ pub fn build(b: *std.Build) void {
         .link_libc = true,
     });
     api_tc.addIncludePath(b.path("include"));
-    const api_module = api_tc.createModule();
+    // 对外暴露的翻译模块：封装层与调用方都通过它拿到头文件的常量与布局。
+    const api_module = api_tc.addModule("native_menu_c");
 
     const core_module = b.createModule(.{
         .root_source_file = b.path("src/native_menu.zig"),
@@ -80,6 +81,13 @@ pub fn build(b: *std.Build) void {
     const lib = b.addLibrary(.{ .name = "native_menu", .linkage = .dynamic, .root_module = core_module });
     lib.root_module.strip = optimize != .debug;
     b.installArtifact(lib);
+
+    // 对外暴露的 Zig 封装模块；依赖方解析 wrapper 里的 native_menu_c 导入后即可使用。
+    const wrapper_export = b.addModule("native_menu_wrapper", .{
+        .root_source_file = b.path("src/native_menu_wrapper.zig"),
+        .link_libc = true,
+    });
+    wrapper_export.addImport("native_menu_c", api_module);
 
     // 纯逻辑测试（状态机、几何、错误码映射），不依赖 ArkUI 运行时，直接在宿主机跑。
     const state_test_module = b.createModule(.{

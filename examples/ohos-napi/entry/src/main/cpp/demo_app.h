@@ -23,6 +23,7 @@ class DemoApp {
   std::string RunStress(int32_t mode);
   std::string RunTiming(int32_t mode, int32_t action, int32_t delay_ms);
   void SetTimingListener(void (*listener)(int32_t mode, void* context), void* context);
+  int32_t ShowMenuAtVp(float x_vp, float y_vp);
 
  private:
   void OnTrigger(int32_t target);

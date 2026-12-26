@@ -1,0 +1,15 @@
+.{
+    .name = .native_menu,
+    .version = "0.1.0",
+    .fingerprint = 0x4688cb86808b2df,
+    .minimum_zig_version = "0.17.1",
+    .dependencies = .{},
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "include",
+        "src",
+        "README.md",
+        "LICENSE",
+    },
+}
